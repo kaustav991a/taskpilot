@@ -50,7 +50,7 @@ export function FilesView({ files }: FilesViewProps) {
                       <div className="flex flex-col">
                           <h3 className="font-semibold">{file.name}</h3>
                           <p className="text-xs text-muted-foreground">
-                              {format(parseISO(file.uploadedAt), "MMM d 'at' p")} by {file.uploadedBy}
+                              {format(parseISO(file.uploadedAt), "MMM d, yyyy")} by {file.uploadedBy}
                           </p>
                           <p className="text-xs text-muted-foreground">
                               {(file.sizeInKb / 1024).toFixed(2)} MB
