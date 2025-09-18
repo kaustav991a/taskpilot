@@ -32,6 +32,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { NotificationsPanel } from './shared/notifications-panel';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -119,7 +121,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <span>Favorite Project</span>
                     </Link>
                   </SidebarMenuButton>
-                </SidebarMenuItem>
+                </MenuItem>
              </SidebarMenu>
 
              <Separator className="my-4"/>
@@ -165,10 +167,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
             />
           </div>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <Bell className="h-5 w-5" />
-            <span className="sr-only">Toggle notifications</span>
-          </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="icon" className="rounded-full">
+                <Bell className="h-5 w-5" />
+                <span className="sr-only">Toggle notifications</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-96 p-0">
+              <NotificationsPanel />
+            </PopoverContent>
+          </Popover>
           <div className="hidden md:block">
             <UserNav />
           </div>
