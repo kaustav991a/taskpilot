@@ -23,7 +23,7 @@ import {
   SortableContext,
   useSortable,
   arrayMove,
-  verticalListsortingStrategy,
+  verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -227,7 +227,7 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
       >
         <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3">
           {columns.map(([status, tasksInColumn]) => (
-            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListsortingStrategy}>
+            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
               <KanbanColumn 
                 status={status} 
                 tasksInColumn={tasksInColumn} 
