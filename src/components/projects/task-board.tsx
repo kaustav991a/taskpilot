@@ -3,13 +3,14 @@
 
 import { useState } from "react";
 import type { Task, Project } from "@/lib/types";
-import { List, LayoutGrid } from "lucide-react";
+import { List, LayoutGrid, Filter, Search, CheckCircle, ChevronDown } from "lucide-react";
 import { TaskList } from "@/components/projects/task-list";
 import { SmartSortButton } from "@/components/projects/smart-sort-button";
 import { NewTaskDialog } from "@/components/projects/new-task-dialog";
 import { Button } from "@/components/ui/button";
 import { KanbanBoard } from "@/components/projects/kanban-board";
 import { TaskDetailsModal } from "./task-details-modal";
+import { Input } from "../ui/input";
 
 type View = "list" | "board";
 
@@ -31,28 +32,46 @@ export function TaskBoard({ tasks, project }: TaskBoardProps) {
     <div className="flex h-full flex-col gap-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <NewTaskDialog />
-          <SmartSortButton project={project} />
-        </div>
-        <div className="flex items-center gap-2 rounded-md bg-muted p-1">
-          <Button
-            variant={view === "list" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setView("list")}
-            className="h-8 px-3"
-          >
+           <Button variant="outline" size="sm">
+            <Filter className="h-4 w-4" />
+            <span className="ml-2">Filter by</span>
+            <ChevronDown className="ml-2 h-4 w-4" />
+          </Button>
+          <div className="relative">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search..." className="w-full rounded-lg bg-card pl-8 h-9" />
+          </div>
+           <Button variant="outline" size="sm">
+            <CheckCircle className="h-4 w-4" />
+            <span className="ml-2">Active and Completed</span>
+            <ChevronDown className="ml-2 h-4 w-4" />
+          </Button>
+           <Button variant="outline" size="sm">
             <List className="h-4 w-4" />
-            <span className="ml-2 hidden sm:inline">List</span>
+            <span className="ml-2">Group by: Status</span>
+            <ChevronDown className="ml-2 h-4 w-4" />
           </Button>
-          <Button
-            variant={view === "board" ? "secondary" : "ghost"}
-            size="sm"
-            onClick={() => setView("board")}
-            className="h-8 px-3"
-          >
-            <LayoutGrid className="h-4 w-4" />
-            <span className="ml-2 hidden sm:inline">Board</span>
-          </Button>
+        </div>
+        <div className="flex items-center gap-2">
+           <div className="flex items-center gap-2 rounded-md bg-muted p-1">
+            <Button
+              variant={view === "list" ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => setView("list")}
+              className="h-7 px-2"
+            >
+              <List className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={view === "board" ? "secondary" : "ghost"}
+              size="sm"
+              onClick={() => setView("board")}
+              className="h-7 px-2"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </Button>
+          </div>
+          <NewTaskDialog />
         </div>
       </div>
 
@@ -60,7 +79,7 @@ export function TaskBoard({ tasks, project }: TaskBoardProps) {
         {view === "list" ? (
           <TaskList tasks={tasks} onTaskClick={handleTaskClick} />
         ) : (
-          <KanbanBoard tasks={tasks} onTaskClick={handleTaskClick} />
+          <KanbanBoard tasks={tasks} project={project} onTaskClick={handleTaskClick} />
         )}
       </div>
       <TaskDetailsModal
