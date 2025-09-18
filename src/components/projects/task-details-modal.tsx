@@ -33,7 +33,8 @@ import {
     CheckSquare,
     Hash,
     MessageCircle,
-    Play
+    Play,
+    Clock
 } from 'lucide-react';
 
 
@@ -81,6 +82,7 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 </Button>
             </div>
             <div className="flex items-center gap-2 text-sm">
+                <Button variant="ghost" size="icon" className="h-8 w-8"><Clock className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Play className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Bell className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="h-4 w-4" /></Button>
