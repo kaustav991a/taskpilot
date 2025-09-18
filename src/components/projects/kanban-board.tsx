@@ -60,7 +60,7 @@ const priorityLabelMap: Record<Task['priority'], string> = {
 };
 
 
-function KanbanTask({ task }: { task: Task }) {
+function KanbanTask({ task, onClick }: { task: Task; onClick: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id,
   });
@@ -73,8 +73,17 @@ function KanbanTask({ task }: { task: Task }) {
 
   const assignee = findUserById(task.assigneeId);
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Prevent click from triggering when dropdown is used
+    if ((e.target as HTMLElement).closest('[data-radix-dropdown-menu-trigger]')) {
+      return;
+    }
+    onClick();
+  };
+
+
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} onClick={handleCardClick}>
       <Card className="cursor-grab transition-shadow hover:shadow-md active:cursor-grabbing bg-card border-border/60">
         <CardContent className="p-3 space-y-3">
             <div className="flex justify-between items-start">
@@ -84,7 +93,7 @@ function KanbanTask({ task }: { task: Task }) {
                 </div>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-6 w-6">
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => e.stopPropagation()}>
                             <MoreHorizontal className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
@@ -169,9 +178,7 @@ function KanbanColumn({ status, tasksInColumn, onTaskClick }: { status: TaskStat
                 <div className="flex flex-col gap-4 pb-4">
                   <SortableContext items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
                     {tasksInColumn.map((task) => (
-                        <div key={task.id} onClick={() => onTaskClick(task)}>
-                            <KanbanTask task={task} />
-                        </div>
+                        <KanbanTask key={task.id} task={task} onClick={() => onTaskClick(task)} />
                     ))}
                   </SortableContext>
                 </div>
@@ -312,7 +319,7 @@ export function KanbanBoard({ tasks: initialTasks, project, onTaskClick }: Kanba
         ))}
       </div>
       <DragOverlay>
-          {activeTask ? <KanbanTask task={activeTask} /> : null}
+          {activeTask ? <KanbanTask task={activeTask} onClick={() => {}} /> : null}
       </DragOverlay>
     </DndContext>
   );
