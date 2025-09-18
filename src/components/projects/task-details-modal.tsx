@@ -4,6 +4,8 @@
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import type { Task, Project } from "@/lib/types";
 import { users, findUserById } from "@/lib/data";
@@ -65,6 +67,9 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0 gap-0">
+        <DialogHeader>
+          <DialogTitle className="sr-only">{task.title}</DialogTitle>
+        </DialogHeader>
         <header className="flex items-center justify-between p-4 border-b">
             <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
