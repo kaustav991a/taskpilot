@@ -2,7 +2,7 @@
 'use client';
 
 import { useState } from 'react';
-import { eachDayOfInterval, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek, isSameMonth, isToday, add, getDay } from 'date-fns';
+import { eachDayOfInterval, endOfMonth, startOfMonth, format, isToday, add } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Badge } from '../ui/badge';
@@ -58,8 +58,8 @@ export function FullCalendar({ events }: FullCalendarProps) {
         </Button>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="w-64 border-r p-6">
+      <div className="grid flex-1 grid-cols-[256px_1fr] overflow-hidden">
+        <aside className="border-r p-6 overflow-y-auto">
           <h2 className="text-lg font-semibold">Active Milestones</h2>
           <div className="mt-4 space-y-2">
             {/* Milestone placeholders */}
@@ -74,7 +74,7 @@ export function FullCalendar({ events }: FullCalendarProps) {
           </div>
         </aside>
 
-        <main className="flex-1 overflow-y-auto">
+        <main className="overflow-y-auto">
           <div className="divide-y">
             {daysInMonth.map(day => (
               <div key={day.toString()} className="flex min-h-[120px] p-4">
