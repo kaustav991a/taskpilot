@@ -69,7 +69,7 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0 gap-0">
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col p-0 gap-0" hideClose>
         <DialogHeader>
           <DialogTitle className="sr-only">{task.title}</DialogTitle>
         </DialogHeader>
@@ -90,7 +90,7 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
                 <Separator orientation="vertical" className="h-6 mx-2"/>
-                <DialogClose asChild>
+                 <DialogClose asChild>
                     <Button variant="ghost" size="icon" className="h-8 w-8"><X className="h-4 w-4" /></Button>
                 </DialogClose>
             </div>
