@@ -1,0 +1,40 @@
+
+'use client';
+
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+
+interface ProjectTabsProps {
+  projectId: string;
+  activeTab: 'tasks' | 'roadmap';
+}
+
+export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
+  const getTabClass = (tabName: 'tasks' | 'roadmap') => {
+    return cn(
+      "pb-2 border-b-2",
+      activeTab === tabName
+        ? "border-primary text-primary"
+        : "border-transparent text-muted-foreground hover:text-foreground"
+    );
+  };
+
+  return (
+    <div className="flex items-center justify-between border-b">
+        <nav className="flex items-center gap-6 text-sm font-medium">
+            <Link href={`/projects/${projectId}`} className={getTabClass('tasks')}>
+            Tasks
+            </Link>
+            <Link href={`/projects/${projectId}/roadmap`} className={getTabClass('roadmap')}>
+            Roadmap
+            </Link>
+        </nav>
+        <div className="flex items-center gap-2">
+            {/* Additional controls can go here */}
+        </div>
+    </div>
+  );
+}
+
