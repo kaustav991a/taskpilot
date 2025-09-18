@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -91,7 +92,9 @@ export default function SetupWorkspacePage() {
           </CardContent>
         </Card>
       </div>
-      <Button size="lg">Next</Button>
+      <Button size="lg" asChild>
+        <Link href="/dashboard">Next</Link>
+      </Button>
     </div>
   );
 }
