@@ -9,7 +9,10 @@ import {
   BarChart2,
   Inbox,
   Star,
-  Plus
+  Plus,
+  ChevronDown,
+  FileText,
+  StickyNote
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -34,6 +37,7 @@ import { ScrollArea } from './ui/scroll-area';
 import { Separator } from './ui/separator';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { NotificationsPanel } from './shared/notifications-panel';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -168,6 +172,45 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               className="w-full rounded-lg bg-background pl-8 md:w-[200px] lg:w-[320px]"
             />
           </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button>
+                <span>Create</span>
+                <ChevronDown className="ml-2 h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>PROJECT</DropdownMenuLabel>
+                <DropdownMenuItem>
+                  <ListTodo className="mr-2 h-4 w-4" />
+                  <span>Project</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <ListTodo className="mr-2 h-4 w-4" />
+                  <span>Task</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem>
+                  <FileText className="mr-2 h-4 w-4" />
+                  <span>Document</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>PERSONAL</DropdownMenuLabel>
+                 <DropdownMenuItem>
+                  <ListTodo className="mr-2 h-4 w-4" />
+                  <span>Task</span>
+                </DropdownMenuItem>
+                 <DropdownMenuItem>
+                  <StickyNote className="mr-2 h-4 w-4" />
+                  <span>Note</span>
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="ghost" size="icon" className="rounded-full">
