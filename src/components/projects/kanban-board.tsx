@@ -83,9 +83,9 @@ function KanbanTask({ task, onClick }: { task: Task; onClick: () => void }) {
 
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} onClick={handleCardClick}>
-      <Card className="cursor-grab transition-shadow hover:shadow-md active:cursor-grabbing bg-card border-border/60">
-        <CardContent className="p-3 space-y-3">
+    <div ref={setNodeRef} style={style} {...attributes}>
+      <Card className="transition-shadow hover:shadow-md bg-card border-border/60">
+        <div {...listeners} className="p-3 pb-0 cursor-grab active:cursor-grabbing">
             <div className="flex justify-between items-start">
                 <div className="flex items-center gap-2">
                     <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm">{task.projectId.toUpperCase()}-{task.id.split('-')[1]}</span>
@@ -110,7 +110,8 @@ function KanbanTask({ task, onClick }: { task: Task; onClick: () => void }) {
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>
-
+        </div>
+        <CardContent className="p-3 space-y-3 cursor-pointer" onClick={handleCardClick}>
             <Badge variant={priorityVariantMap[task.priority]} className="capitalize text-xs font-bold">
                 {priorityLabelMap[task.priority]}
             </Badge>
