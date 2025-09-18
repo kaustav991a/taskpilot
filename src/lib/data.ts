@@ -1,5 +1,5 @@
 
-import type { User, Project, Task, Notification, Doc } from './types';
+import type { User, Project, Task, Notification, Doc, File } from './types';
 import { subDays, addDays, formatISO } from 'date-fns';
 
 const now = new Date();
@@ -156,6 +156,19 @@ export const docs: Doc[] = [
     projectId: 'proj-1',
   }
 ]
+
+export const files: File[] = [
+  {
+    id: 'file-1',
+    name: 'Screenshot (12).png',
+    sizeInKb: 220.26,
+    uploadedAt: formatISO(subDays(now, 1)),
+    uploadedBy: 'Kaustav WLH',
+    thumbnailUrl: 'https://picsum.photos/seed/file1/200/150',
+    projectId: 'proj-1',
+  },
+];
+
 
 export const findUserById = (id: string) => users.find(u => u.id === id);
 export const findProjectById = (id: string) => projects.find(p => p.id === id);

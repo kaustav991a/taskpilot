@@ -1,4 +1,5 @@
 
+
 export type User = {
   id: string;
   name: string;
@@ -49,5 +50,15 @@ export type Doc = {
   lastViewed: string; // ISO string
   lastUpdated: string; // ISO string
   updatedBy: string; // User name
+  projectId: string;
+};
+
+export type File = {
+  id: string;
+  name: string;
+  sizeInKb: number;
+  uploadedAt: string; // ISO string
+  uploadedBy: string; // User name
+  thumbnailUrl: string;
   projectId: string;
 };
