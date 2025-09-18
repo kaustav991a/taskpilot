@@ -145,7 +145,11 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
     const overId = over.id as string;
     
     const activeContainer = findContainer(activeId);
-    const overContainer = findContainer(overId);
+    let overContainer = findContainer(overId);
+
+    if (!overContainer) {
+      overContainer = overId as TaskStatus;
+    }
     
     if (!activeContainer || !overContainer) return;
     
