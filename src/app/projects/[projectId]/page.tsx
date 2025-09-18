@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from "react";
 import { findProjectById } from "@/lib/data";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { List, LayoutGrid } from "lucide-react";
 import { TaskList } from "@/components/projects/task-list";
 import { SmartSortButton } from "@/components/projects/smart-sort-button";
@@ -13,14 +13,12 @@ import { KanbanBoard } from "@/components/projects/kanban-board";
 
 type View = "list" | "board";
 
-export default function ProjectPage({
-  params,
-}: {
-  params: { projectId: string };
-}) {
+export default function ProjectPage() {
   const [view, setView] = useState<View>("list");
+  const params = useParams();
+  const projectId = Array.isArray(params.projectId) ? params.projectId[0] : params.projectId;
 
-  const project = useMemo(() => findProjectById(params.projectId), [params.projectId]);
+  const project = useMemo(() => findProjectById(projectId), [projectId]);
 
   if (!project) {
     notFound();
