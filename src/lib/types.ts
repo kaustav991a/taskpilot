@@ -1,3 +1,4 @@
+
 export type User = {
   id: string;
   name: string;
@@ -40,4 +41,13 @@ export type Notification = {
   message: string;
   timestamp: string; // ISO string
   read: boolean;
+};
+
+export type Doc = {
+  id: string;
+  title: string;
+  lastViewed: string; // ISO string
+  lastUpdated: string; // ISO string
+  updatedBy: string; // User name
+  projectId: string;
 };

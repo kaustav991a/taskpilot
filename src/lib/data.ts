@@ -1,4 +1,5 @@
-import type { User, Project, Task, Notification } from './types';
+
+import type { User, Project, Task, Notification, Doc } from './types';
 import { subDays, addDays, formatISO } from 'date-fns';
 
 const now = new Date();
@@ -127,6 +128,33 @@ export const notifications: Notification[] = [
     { id: 'notif-1', message: 'Charlie Brown was assigned to "Develop authentication API".', timestamp: formatISO(subDays(now, 1)), read: false },
     { id: 'notif-2', message: 'Due date for "Design homepage mockups" is approaching.', timestamp: formatISO(subDays(now, 2)), read: false },
     { id: 'notif-3', message: 'Alice Johnson commented on "Design homepage mockups".', timestamp: formatISO(subDays(now, 0)), read: true },
+]
+
+export const docs: Doc[] = [
+  {
+    id: 'doc-1',
+    title: 'How to structure your team - User roles and Permissions',
+    lastViewed: formatISO(subDays(now, 1)),
+    lastUpdated: formatISO(subDays(now, 1)),
+    updatedBy: 'Alice Johnson',
+    projectId: 'proj-1',
+  },
+  {
+    id: 'doc-2',
+    title: 'Nifty Start Guide',
+    lastViewed: formatISO(subDays(now, 2)),
+    lastUpdated: formatISO(subDays(now, 2)),
+    updatedBy: 'Alice Johnson',
+    projectId: 'proj-1',
+  },
+  {
+    id: 'doc-3',
+    title: 'Importing your projects from other tools',
+    lastViewed: formatISO(subDays(now, 3)),
+    lastUpdated: formatISO(subDays(now, 3)),
+    updatedBy: 'Bob Williams',
+    projectId: 'proj-1',
+  }
 ]
 
 export const findUserById = (id: string) => users.find(u => u.id === id);

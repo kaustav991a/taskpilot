@@ -6,11 +6,11 @@ import { cn } from "@/lib/utils";
 
 interface ProjectTabsProps {
   projectId: string;
-  activeTab: 'tasks' | 'dashboard' | 'roadmap' | 'discussions';
+  activeTab: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs';
 }
 
 export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
-  const getTabClass = (tabName: 'tasks' | 'dashboard' | 'roadmap' | 'discussions') => {
+  const getTabClass = (tabName: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs') => {
     return cn(
       "pb-2 border-b-2",
       activeTab === tabName
@@ -33,6 +33,9 @@ export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
             </Link>
             <Link href={`/projects/${projectId}/discussions`} className={getTabClass('discussions')}>
             Discussions
+            </Link>
+            <Link href={`/projects/${projectId}/docs`} className={getTabClass('docs')}>
+            Docs
             </Link>
         </nav>
         <div className="flex items-center gap-2">
