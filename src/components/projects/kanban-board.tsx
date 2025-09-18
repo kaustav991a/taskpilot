@@ -17,12 +17,13 @@ import {
   DragEndEvent,
   DragStartEvent,
   DragOverlay,
+  useDroppable,
 } from '@dnd-kit/core';
 import {
   SortableContext,
   useSortable,
   arrayMove,
-  verticalListSortingStrategy,
+  verticalListsortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
@@ -80,6 +81,29 @@ function KanbanTask({ task }: { task: Task }) {
   );
 }
 
+function KanbanColumn({ status, tasksInColumn, onTaskClick }: { status: TaskStatus, tasksInColumn: Task[], onTaskClick: (task: Task) => void }) {
+    const { setNodeRef } = useDroppable({ id: status });
+
+    return (
+        <div ref={setNodeRef} className="flex flex-col gap-4 rounded-lg bg-muted/50">
+            <div className="p-4">
+                <h2 className="text-lg font-semibold tracking-tight">
+                    {statusMap[status]} ({tasksInColumn.length})
+                </h2>
+            </div>
+            <ScrollArea className="flex-1 px-4">
+                <div className="flex flex-col gap-4 pb-4">
+                    {tasksInColumn.map((task) => (
+                        <div key={task.id} onClick={() => onTaskClick(task)}>
+                            <KanbanTask task={task} />
+                        </div>
+                    ))}
+                </div>
+            </ScrollArea>
+        </div>
+    );
+}
+
 
 export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
@@ -122,7 +146,7 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
     
     const activeContainer = findContainer(activeId);
     const overContainer = findContainer(overId);
-
+    
     if (!activeContainer || !overContainer) return;
     
     if (activeContainer === overContainer) {
@@ -147,6 +171,7 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
         
         const activeIndex = activeItems.findIndex(t => t.id === activeId);
         const taskToMove = activeItems[activeIndex];
+        if (!taskToMove) return prev;
 
         let overIndex;
         // if overId is a container, item is dropped on container
@@ -154,18 +179,24 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
             overIndex = overItems.length;
         } else {
             overIndex = overItems.findIndex(t => t.id === overId)
+            if (overIndex === -1) { // If dropped in between items but not directly on one
+              overIndex = overItems.length;
+            }
         }
         
-        taskToMove.status = overContainer; // Update status
+        const updatedTask = {...taskToMove, status: overContainer};
+
+        const newActiveItems = activeItems.filter((item) => item.id !== activeId);
+        const newOverItems = [
+            ...overItems.slice(0, overIndex),
+            updatedTask,
+            ...overItems.slice(overIndex, overItems.length)
+        ];
 
         return {
           ...prev,
-          [activeContainer]: activeItems.filter((item) => item.id !== activeId),
-          [overContainer]: [
-            ...overItems.slice(0, overIndex),
-            taskToMove,
-            ...overItems.slice(overIndex, overItems.length)
-          ]
+          [activeContainer]: newActiveItems,
+          [overContainer]: newOverItems,
         };
        });
     }
@@ -196,23 +227,12 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
       >
         <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3">
           {columns.map(([status, tasksInColumn]) => (
-            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
-              <div key={status} id={status} className="flex flex-col gap-4 rounded-lg bg-muted/50">
-                <div className="p-4">
-                  <h2 className="text-lg font-semibold tracking-tight">
-                    {statusMap[status]} ({tasksInColumn.length})
-                  </h2>
-                </div>
-                <ScrollArea className="flex-1 px-4">
-                  <div className="flex flex-col gap-4 pb-4">
-                    {tasksInColumn.map((task) => (
-                      <div key={task.id} onClick={() => setSelectedTask(task)}>
-                        <KanbanTask task={task} />
-                      </div>
-                    ))}
-                  </div>
-                </ScrollArea>
-              </div>
+            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListsortingStrategy}>
+              <KanbanColumn 
+                status={status} 
+                tasksInColumn={tasksInColumn} 
+                onTaskClick={(task) => setSelectedTask(task)} 
+              />
             </SortableContext>
           ))}
         </div>
