@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { findProjectById } from "@/lib/data";
 import { notFound } from "next/navigation";
 import { List, LayoutGrid } from "lucide-react";
@@ -19,7 +19,8 @@ export default function ProjectPage({
   params: { projectId: string };
 }) {
   const [view, setView] = useState<View>("list");
-  const project = findProjectById(params.projectId);
+
+  const project = useMemo(() => findProjectById(params.projectId), [params.projectId]);
 
   if (!project) {
     notFound();
