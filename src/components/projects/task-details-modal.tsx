@@ -87,7 +87,6 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
                 <Separator orientation="vertical" className="h-6 mx-2"/>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Maximize className="h-4 w-4" /></Button>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}><X className="h-4 w-4" /></Button>
             </div>
         </header>
         

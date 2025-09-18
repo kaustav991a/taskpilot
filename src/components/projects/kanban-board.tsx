@@ -18,6 +18,7 @@ import {
   DragStartEvent,
   DragOverlay,
   useDroppable,
+  UniqueIdentifier,
 } from '@dnd-kit/core';
 import {
   SortableContext,
@@ -221,26 +222,44 @@ export function KanbanBoard({ tasks: initialTasks, project, onTaskClick }: Kanba
     setActiveTask(task || null);
   };
 
+  const findContainer = (id: UniqueIdentifier): TaskStatus | undefined => {
+    if (id in groupedTasks) {
+      return id as TaskStatus;
+    }
+    for (const status of Object.keys(groupedTasks) as TaskStatus[]) {
+      if (groupedTasks[status].some((task) => task.id === id)) {
+        return status;
+      }
+    }
+    return undefined;
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     setActiveTask(null);
 
     if (!over) return;
-
-    const activeId = active.id as string;
-    const overId = over.id as string;
     
+    const activeId = active.id;
+    const overId = over.id;
+
+    if (activeId === overId && over.data.current?.sortable.items.includes(activeId)) return;
+
     const activeContainer = findContainer(activeId);
     let overContainer = findContainer(overId);
 
     if (!overContainer) {
-      overContainer = overId as TaskStatus;
+      // This happens when dropping on an empty column
+      if (Object.keys(statusMap).includes(overId as string)) {
+        overContainer = overId as TaskStatus;
+      } else {
+        return; // Can't determine drop target
+      }
     }
     
     if (!activeContainer || !overContainer) return;
     
     if (activeContainer === overContainer) {
-      if (activeId === overId) return;
       setGroupedTasks((prev) => {
         const tasksInColumn = prev[activeContainer];
         const oldIndex = tasksInColumn.findIndex((t) => t.id === activeId);
@@ -260,16 +279,8 @@ export function KanbanBoard({ tasks: initialTasks, project, onTaskClick }: Kanba
         const activeIndex = activeItems.findIndex(t => t.id === activeId);
         const taskToMove = activeItems[activeIndex];
         if (!taskToMove) return prev;
-
-        let overIndex;
-        if (overId in prev) {
-            overIndex = overItems.length;
-        } else {
-            overIndex = overItems.findIndex(t => t.id === overId)
-            if (overIndex === -1) {
-              overIndex = overItems.length;
-            }
-        }
+        
+        const overIndex = over.data.current?.sortable?.index ?? overItems.length;
         
         const updatedTask = {...taskToMove, status: overContainer};
 
@@ -277,7 +288,7 @@ export function KanbanBoard({ tasks: initialTasks, project, onTaskClick }: Kanba
         const newOverItems = [
             ...overItems.slice(0, overIndex),
             updatedTask,
-            ...overItems.slice(overIndex, overItems.length)
+            ...overItems.slice(overIndex)
         ];
 
         return {
@@ -287,18 +298,6 @@ export function KanbanBoard({ tasks: initialTasks, project, onTaskClick }: Kanba
         };
        });
     }
-  };
-
-  const findContainer = (id: string): TaskStatus | undefined => {
-    if (id in groupedTasks) {
-      return id as TaskStatus;
-    }
-    for (const status of Object.keys(groupedTasks) as TaskStatus[]) {
-      if (groupedTasks[status].some((task) => task.id === id)) {
-        return status;
-      }
-    }
-    return undefined;
   };
 
   const columns = Object.entries(groupedTasks) as [TaskStatus, Task[]][];
