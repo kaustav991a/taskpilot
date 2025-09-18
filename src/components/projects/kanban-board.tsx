@@ -1,19 +1,39 @@
 
 'use client';
 import type { Task } from '@/lib/types';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { findUserById } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { TaskDetails } from './task-details';
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+  DragStartEvent,
+  DragOverlay,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  useSortable,
+  arrayMove,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 interface KanbanBoardProps {
   tasks: Task[];
 }
 
-const statusMap: Record<Task['status'], string> = {
+type TaskStatus = Task['status'];
+type GroupedTasks = Record<TaskStatus, Task[]>;
+
+const statusMap: Record<TaskStatus, string> = {
   todo: 'To Do',
   'in-progress': 'In Progress',
   done: 'Done',
@@ -25,63 +45,191 @@ const priorityVariantMap: Record<Task['priority'], 'destructive' | 'secondary' |
   low: 'outline',
 };
 
-export function KanbanBoard({ tasks }: KanbanBoardProps) {
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+function KanbanTask({ task }: { task: Task }) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+  });
 
-  const columns = useMemo(() => {
-    const grouped: Record<Task['status'], Task[]> = {
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const assignee = findUserById(task.assigneeId);
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
+      <Card className="cursor-grab transition-shadow hover:shadow-md active:cursor-grabbing">
+        <CardHeader className="p-4">
+          <CardTitle className="text-base">{task.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-between p-4 pt-0">
+          <Badge variant={priorityVariantMap[task.priority]} className="capitalize">
+            {task.priority}
+          </Badge>
+          {assignee && (
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={assignee.avatarUrl} alt={assignee.name} />
+              <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+
+export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [groupedTasks, setGroupedTasks] = useState<GroupedTasks>({
+    todo: [],
+    'in-progress': [],
+    done: [],
+  });
+
+  useEffect(() => {
+    const grouped: GroupedTasks = {
       todo: [],
       'in-progress': [],
       done: [],
     };
-    tasks.forEach((task) => {
+    initialTasks.forEach((task) => {
       grouped[task.status].push(task);
     });
-    return Object.entries(grouped) as [Task['status'], Task[]][];
-  }, [tasks]);
+    setGroupedTasks(grouped);
+  }, [initialTasks]);
+
+
+  const sensors = useSensors(useSensor(PointerSensor));
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const { active } = event;
+    const task = initialTasks.find(t => t.id === active.id);
+    setActiveTask(task || null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveTask(null);
+
+    if (!over) return;
+
+    const activeId = active.id as string;
+    const overId = over.id as string;
+    
+    const activeContainer = findContainer(activeId);
+    const overContainer = findContainer(overId);
+
+    if (!activeContainer || !overContainer) return;
+    
+    if (activeContainer === overContainer) {
+      // Reordering within the same column
+      setGroupedTasks((prev) => {
+        const tasksInColumn = prev[activeContainer];
+        const oldIndex = tasksInColumn.findIndex((t) => t.id === activeId);
+        const newIndex = tasksInColumn.findIndex((t) => t.id === overId);
+        if (oldIndex === -1 || newIndex === -1) return prev;
+
+        return {
+          ...prev,
+          [activeContainer]: arrayMove(tasksInColumn, oldIndex, newIndex),
+        };
+      });
+    } else {
+      // Moving to a different column
+       setGroupedTasks((prev) => {
+        const activeItems = prev[activeContainer];
+        const overItems = prev[overContainer];
+        
+        const activeIndex = activeItems.findIndex(t => t.id === activeId);
+        const overIndex = overItems.findIndex(t => t.id === overId);
+
+        let newIndex;
+        if (overId in prev) {
+          // Dropping into a column
+          newIndex = overItems.length + 1;
+        } else {
+          // Dropping on a task
+          const isBelowLastItem =
+            over &&
+            overIndex === overItems.length - 1
+          
+          if (isBelowLastItem) {
+             newIndex = overIndex + 1;
+          } else {
+            newIndex = overIndex;
+          }
+        }
+
+        const taskToMove = activeItems[activeIndex];
+        taskToMove.status = overContainer; // Update status
+
+        return {
+          ...prev,
+          [activeContainer]: activeItems.filter((item) => item.id !== activeId),
+          [overContainer]: [
+            ...overItems.slice(0, newIndex),
+            taskToMove,
+            ...overItems.slice(newIndex, overItems.length)
+          ]
+        };
+       });
+    }
+  };
+
+  const findContainer = (id: string): TaskStatus | undefined => {
+    if (id in groupedTasks) {
+      return id as TaskStatus;
+    }
+    for (const status of Object.keys(groupedTasks) as TaskStatus[]) {
+      if (groupedTasks[status].some((task) => task.id === id)) {
+        return status;
+      }
+    }
+    return undefined;
+  };
+
+  const columns = useMemo(() => Object.entries(groupedTasks) as [TaskStatus, Task[]][], [groupedTasks]);
+
 
   return (
     <>
-      <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3">
-        {columns.map(([status, tasksInColumn]) => (
-          <div key={status} className="flex flex-col gap-4 rounded-lg bg-muted/50">
-            <div className="p-4">
-              <h2 className="text-lg font-semibold tracking-tight">
-                {statusMap[status]} ({tasksInColumn.length})
-              </h2>
-            </div>
-            <ScrollArea className="flex-1 px-4">
-              <div className="flex flex-col gap-4 pb-4">
-                {tasksInColumn.map((task) => {
-                  const assignee = findUserById(task.assigneeId);
-                  return (
-                    <Card
-                      key={task.id}
-                      className="cursor-pointer transition-shadow hover:shadow-md"
-                      onClick={() => setSelectedTask(task)}
-                    >
-                      <CardHeader className="p-4">
-                        <CardTitle className="text-base">{task.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex items-center justify-between p-4 pt-0">
-                        <Badge variant={priorityVariantMap[task.priority]} className="capitalize">
-                          {task.priority}
-                        </Badge>
-                        {assignee && (
-                          <Avatar className="h-6 w-6">
-                            <AvatarImage src={assignee.avatarUrl} alt={assignee.name} />
-                            <AvatarFallback>{assignee.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                        )}
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3">
+          {columns.map(([status, tasksInColumn]) => (
+            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
+              <div key={status} id={status} className="flex flex-col gap-4 rounded-lg bg-muted/50">
+                <div className="p-4">
+                  <h2 className="text-lg font-semibold tracking-tight">
+                    {statusMap[status]} ({tasksInColumn.length})
+                  </h2>
+                </div>
+                <ScrollArea className="flex-1 px-4">
+                  <div className="flex flex-col gap-4 pb-4">
+                    {tasksInColumn.map((task) => (
+                      <div key={task.id} onClick={() => setSelectedTask(task)}>
+                        <KanbanTask task={task} />
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
               </div>
-            </ScrollArea>
-          </div>
-        ))}
-      </div>
+            </SortableContext>
+          ))}
+        </div>
+        <DragOverlay>
+            {activeTask ? <KanbanTask task={activeTask} /> : null}
+        </DragOverlay>
+      </DndContext>
+
       <TaskDetails
         task={selectedTask}
         isOpen={!!selectedTask}
