@@ -2,7 +2,6 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from "@/components/ui/toaster"
-import AppLayout from '@/components/app-layout';
 
 export const metadata: Metadata = {
   title: 'TaskPilot',
@@ -22,9 +21,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased", 'bg-background')} suppressHydrationWarning>
-        <AppLayout>
-          {children}
-        </AppLayout>
+        {children}
         <Toaster />
       </body>
     </html>

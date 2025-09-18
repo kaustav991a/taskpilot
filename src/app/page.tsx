@@ -1,22 +1,21 @@
-import { ProjectCard } from "@/components/dashboard/project-card";
-import { ProjectStatusChart } from "@/components/dashboard/project-status-chart";
-import { WelcomeHeader } from "@/components/dashboard/welcome-header";
-import { projects } from "@/lib/data";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
-export default function DashboardPage() {
+export default function Home() {
   return (
-    <div className="flex flex-col gap-8">
-      <WelcomeHeader />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {projects.map((project) => (
-                <ProjectCard key={project.id} project={project} />
-              ))}
-            </div>
-        </div>
-        <div className="lg:col-span-1">
-          <ProjectStatusChart projects={projects} />
+    <div className="flex h-screen w-full flex-col items-center justify-center bg-background">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold">Welcome to TaskPilot</h1>
+        <p className="mt-2 text-muted-foreground">
+          Your new project management tool.
+        </p>
+        <div className="mt-6 flex justify-center gap-4">
+          <Button asChild>
+            <Link href="/setup-workspace">Get Started</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/dashboard">Go to Dashboard</Link>
+          </Button>
         </div>
       </div>
     </div>
