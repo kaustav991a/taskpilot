@@ -1,16 +1,24 @@
-import { Button } from "@/components/ui/button";
+
+'use client';
+
+import { useState } from "react";
 import { findProjectById } from "@/lib/data";
 import { notFound } from "next/navigation";
-import { PlusCircle } from "lucide-react";
+import { List, LayoutGrid } from "lucide-react";
 import { TaskList } from "@/components/projects/task-list";
 import { SmartSortButton } from "@/components/projects/smart-sort-button";
 import { NewTaskDialog } from "@/components/projects/new-task-dialog";
+import { Button } from "@/components/ui/button";
+import { KanbanBoard } from "@/components/projects/kanban-board";
+
+type View = "list" | "board";
 
 export default function ProjectPage({
   params,
 }: {
   params: { projectId: string };
 }) {
+  const [view, setView] = useState<View>("list");
   const project = findProjectById(params.projectId);
 
   if (!project) {
@@ -23,13 +31,39 @@ export default function ProjectPage({
         <h1 className="text-3xl font-bold tracking-tight">{project.name}</h1>
         <p className="mt-1 text-muted-foreground">{project.description}</p>
       </div>
-      <div className="flex items-center gap-2">
-        <NewTaskDialog />
-        <SmartSortButton project={project} />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <NewTaskDialog />
+          <SmartSortButton project={project} />
+        </div>
+        <div className="flex items-center gap-2 rounded-md bg-muted p-1">
+          <Button
+            variant={view === "list" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setView("list")}
+            className="h-8 px-3"
+          >
+            <List className="h-4 w-4" />
+            <span className="ml-2 hidden sm:inline">List</span>
+          </Button>
+          <Button
+            variant={view === "board" ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setView("board")}
+            className="h-8 px-3"
+          >
+            <LayoutGrid className="h-4 w-4" />
+            <span className="ml-2 hidden sm:inline">Board</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-hidden">
-        <TaskList tasks={project.tasks} />
+      <div className="flex-1 overflow-auto">
+        {view === "list" ? (
+          <TaskList tasks={project.tasks} />
+        ) : (
+          <KanbanBoard tasks={project.tasks} />
+        )}
       </div>
     </div>
   );
