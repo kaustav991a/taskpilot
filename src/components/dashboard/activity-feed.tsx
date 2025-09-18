@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -31,7 +32,7 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
                 <div>
                   <p className="text-sm">{activity.message}</p>
                   <p className="text-xs text-muted-foreground">
-                    {format(parseISO(activity.timestamp), "MMM d, yyyy 'at' p")}
+                    {format(parseISO(activity.timestamp), "MMM d, yyyy")}
                   </p>
                 </div>
               </div>
