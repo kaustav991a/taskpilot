@@ -5,6 +5,11 @@ import {
   ListTodo,
   PanelLeft,
   Search,
+  Calendar,
+  BarChart2,
+  Inbox,
+  Star,
+  Plus
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -26,6 +31,7 @@ import { projects } from '@/lib/data';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ScrollArea } from './ui/scroll-area';
+import { Separator } from './ui/separator';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,19 +52,83 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === '/'}
+                  isActive={pathname === '/dashboard'}
                   tooltip="Dashboard"
                 >
-                  <Link href="/">
+                  <Link href="/dashboard">
                     <Home />
                     <span>Dashboard</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/reporting'}
+                  tooltip="Reporting"
+                >
+                  <Link href="/reporting">
+                    <BarChart2 />
+                    <span>Reporting</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/calendar'}
+                  tooltip="Calendar"
+                >
+                  <Link href="/calendar">
+                    <Calendar />
+                    <span>Calendar</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+               <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === '/inbox'}
+                  tooltip="Inbox"
+                >
+                  <Link href="/inbox">
+                    <Inbox />
+                    <span>Inbox</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
+            
+            <Separator className="my-4"/>
 
-            <div className="mt-4 px-2 pb-1 text-xs font-medium text-muted-foreground">
-              Projects
+            <div className="mt-4 flex items-center justify-between px-2 pb-1">
+                <span className="text-xs font-medium text-muted-foreground">Favorites</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6">
+                    <Plus className="h-4 w-4"/>
+                </Button>
+            </div>
+             <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={false}
+                    tooltip="Favorite Project"
+                  >
+                    <Link href="#">
+                      <Star />
+                      <span>Favorite Project</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+             </SidebarMenu>
+
+             <Separator className="my-4"/>
+
+            <div className="mt-4 flex items-center justify-between px-2 pb-1">
+                <span className="text-xs font-medium text-muted-foreground">Projects</span>
+                <Button variant="ghost" size="icon" className="h-6 w-6">
+                    <Plus className="h-4 w-4"/>
+                </Button>
             </div>
 
             <SidebarMenu>
