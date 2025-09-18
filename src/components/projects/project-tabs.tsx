@@ -8,11 +8,11 @@ import { Plus } from "lucide-react";
 
 interface ProjectTabsProps {
   projectId: string;
-  activeTab: 'tasks' | 'roadmap' | 'discussions';
+  activeTab: 'tasks' | 'dashboard' | 'roadmap' | 'discussions';
 }
 
 export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
-  const getTabClass = (tabName: 'tasks' | 'roadmap' | 'discussions') => {
+  const getTabClass = (tabName: 'tasks' | 'dashboard' | 'roadmap' | 'discussions') => {
     return cn(
       "pb-2 border-b-2",
       activeTab === tabName
@@ -26,6 +26,9 @@ export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
         <nav className="flex items-center gap-6 text-sm font-medium">
             <Link href={`/projects/${projectId}`} className={getTabClass('tasks')}>
             Tasks
+            </Link>
+             <Link href={`/projects/${projectId}/dashboard`} className={getTabClass('dashboard')}>
+            Dashboard
             </Link>
             <Link href={`/projects/${projectId}/roadmap`} className={getTabClass('roadmap')}>
             Roadmap
