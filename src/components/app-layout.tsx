@@ -121,7 +121,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                       <span>Favorite Project</span>
                     </Link>
                   </SidebarMenuButton>
-                </MenuItem>
+                </SidebarMenuItem>
              </SidebarMenu>
 
              <Separator className="my-4"/>
