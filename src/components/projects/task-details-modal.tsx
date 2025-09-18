@@ -82,6 +82,7 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 </Button>
             </div>
             <div className="flex items-center gap-2 text-sm">
+                <Button variant="secondary" size="sm" className="h-8">Start tracking time</Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Clock className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Play className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Bell className="h-4 w-4" /></Button>
@@ -181,7 +182,6 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 <div className="p-4 border-b flex justify-between items-center">
                     <h3 className="font-semibold flex items-center gap-2"><MessageCircle className="h-4 w-4"/> 0 Comments</h3>
                     <div className="flex items-center gap-2">
-                        <Button variant="secondary" size="sm" className="h-8">Start tracking time</Button>
                         <Button variant="outline" size="sm" className="h-8">Hide Activity</Button>
                     </div>
                 </div>
