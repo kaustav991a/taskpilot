@@ -126,6 +126,7 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
     if (!activeContainer || !overContainer) return;
     
     if (activeContainer === overContainer) {
+      if (activeId === overId) return;
       // Reordering within the same column
       setGroupedTasks((prev) => {
         const tasksInColumn = prev[activeContainer];
@@ -145,35 +146,25 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
         const overItems = prev[overContainer];
         
         const activeIndex = activeItems.findIndex(t => t.id === activeId);
-        const overIndex = overItems.findIndex(t => t.id === overId);
-
-        let newIndex;
-        if (overId in prev) {
-          // Dropping into a column
-          newIndex = overItems.length + 1;
-        } else {
-          // Dropping on a task
-          const isBelowLastItem =
-            over &&
-            overIndex === overItems.length - 1
-          
-          if (isBelowLastItem) {
-             newIndex = overIndex + 1;
-          } else {
-            newIndex = overIndex;
-          }
-        }
-
         const taskToMove = activeItems[activeIndex];
+
+        let overIndex;
+        // if overId is a container, item is dropped on container
+        if (overId in prev) {
+            overIndex = overItems.length;
+        } else {
+            overIndex = overItems.findIndex(t => t.id === overId)
+        }
+        
         taskToMove.status = overContainer; // Update status
 
         return {
           ...prev,
           [activeContainer]: activeItems.filter((item) => item.id !== activeId),
           [overContainer]: [
-            ...overItems.slice(0, newIndex),
+            ...overItems.slice(0, overIndex),
             taskToMove,
-            ...overItems.slice(newIndex, overItems.length)
+            ...overItems.slice(overIndex, overItems.length)
           ]
         };
        });
