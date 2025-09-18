@@ -3,14 +3,16 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Plus } from "lucide-react";
+import { Button } from "../ui/button";
 
 interface ProjectTabsProps {
   projectId: string;
-  activeTab: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs' | 'files' | 'calendar';
+  activeTab: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs' | 'files' | 'calendar' | 'forms';
 }
 
 export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
-  const getTabClass = (tabName: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs' | 'files' | 'calendar') => {
+  const getTabClass = (tabName: 'tasks' | 'dashboard' | 'roadmap' | 'discussions' | 'docs' | 'files' | 'calendar' | 'forms') => {
     return cn(
       "pb-2 border-b-2",
       activeTab === tabName
@@ -40,9 +42,15 @@ export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
             <Link href={`/projects/${projectId}/files`} className={getTabClass('files')}>
             Files
             </Link>
+             <Link href={`/projects/${projectId}/forms`} className={getTabClass('forms')}>
+            Forms
+            </Link>
             <Link href={`/calendar`} className={getTabClass('calendar')}>
             Calendar
             </Link>
+            <Button variant="ghost" size="icon" className="h-6 w-6">
+                <Plus className="h-4 w-4" />
+            </Button>
         </nav>
         <div className="flex items-center gap-2">
             {/* Additional controls can go here */}
