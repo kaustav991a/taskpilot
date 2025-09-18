@@ -7,7 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { findUserById } from '@/lib/data';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { TaskDetails } from './task-details';
 import {
   DndContext,
   closestCenter,
@@ -29,6 +28,7 @@ import { CSS } from '@dnd-kit/utilities';
 
 interface KanbanBoardProps {
   tasks: Task[];
+  onTaskClick: (task: Task) => void;
 }
 
 type TaskStatus = Task['status'];
@@ -93,11 +93,13 @@ function KanbanColumn({ status, tasksInColumn, onTaskClick }: { status: TaskStat
             </div>
             <ScrollArea className="flex-1 px-4">
                 <div className="flex flex-col gap-4 pb-4">
+                  <SortableContext items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
                     {tasksInColumn.map((task) => (
                         <div key={task.id} onClick={() => onTaskClick(task)}>
                             <KanbanTask task={task} />
                         </div>
                     ))}
+                  </SortableContext>
                 </div>
             </ScrollArea>
         </div>
@@ -105,8 +107,7 @@ function KanbanColumn({ status, tasksInColumn, onTaskClick }: { status: TaskStat
 }
 
 
-export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+export function KanbanBoard({ tasks: initialTasks, onTaskClick }: KanbanBoardProps) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [groupedTasks, setGroupedTasks] = useState<GroupedTasks>({
     todo: [],
@@ -231,25 +232,18 @@ export function KanbanBoard({ tasks: initialTasks }: KanbanBoardProps) {
       >
         <div className="grid h-full grid-cols-1 gap-6 md:grid-cols-3">
           {columns.map(([status, tasksInColumn]) => (
-            <SortableContext key={status} items={tasksInColumn.map(t => t.id)} strategy={verticalListSortingStrategy}>
-              <KanbanColumn 
-                status={status} 
-                tasksInColumn={tasksInColumn} 
-                onTaskClick={(task) => setSelectedTask(task)} 
-              />
-            </SortableContext>
+            <KanbanColumn 
+              key={status}
+              status={status} 
+              tasksInColumn={tasksInColumn} 
+              onTaskClick={onTaskClick} 
+            />
           ))}
         </div>
         <DragOverlay>
             {activeTask ? <KanbanTask task={activeTask} /> : null}
         </DragOverlay>
       </DndContext>
-
-      <TaskDetails
-        task={selectedTask}
-        isOpen={!!selectedTask}
-        onClose={() => setSelectedTask(null)}
-      />
     </>
   );
 }

@@ -9,6 +9,7 @@ import { SmartSortButton } from "@/components/projects/smart-sort-button";
 import { NewTaskDialog } from "@/components/projects/new-task-dialog";
 import { Button } from "@/components/ui/button";
 import { KanbanBoard } from "@/components/projects/kanban-board";
+import { TaskDetailsModal } from "./task-details-modal";
 
 type View = "list" | "board";
 
@@ -18,7 +19,13 @@ interface TaskBoardProps {
 }
 
 export function TaskBoard({ tasks, project }: TaskBoardProps) {
-  const [view, setView] = useState<View>("list");
+  const [view, setView] = useState<View>("board");
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+
+
+  const handleTaskClick = (task: Task) => {
+    setSelectedTask(task);
+  }
 
   return (
     <div className="flex h-full flex-col gap-6">
@@ -51,11 +58,17 @@ export function TaskBoard({ tasks, project }: TaskBoardProps) {
 
       <div className="flex-1 overflow-auto">
         {view === "list" ? (
-          <TaskList tasks={tasks} />
+          <TaskList tasks={tasks} onTaskClick={handleTaskClick} />
         ) : (
-          <KanbanBoard tasks={tasks} />
+          <KanbanBoard tasks={tasks} onTaskClick={handleTaskClick} />
         )}
       </div>
+      <TaskDetailsModal
+        task={selectedTask}
+        isOpen={!!selectedTask}
+        onClose={() => setSelectedTask(null)}
+        project={project}
+      />
     </div>
   );
 }
