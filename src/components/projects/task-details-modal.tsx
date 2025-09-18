@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogClose,
 } from "@/components/ui/dialog";
 import type { Task, Project } from "@/lib/types";
 import { users, findUserById, notifications } from "@/lib/data";
@@ -25,7 +26,7 @@ import {
     UploadCloud,
     Eye,
     Bell,
-    Maximize,
+    X,
     Info,
     User,
     Tag,
@@ -89,7 +90,9 @@ export function TaskDetailsModal({ task, project, isOpen, onClose }: TaskDetails
                 <Button variant="ghost" size="icon" className="h-8 w-8"><Eye className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4" /></Button>
                 <Separator orientation="vertical" className="h-6 mx-2"/>
-                <Button variant="ghost" size="icon" className="h-8 w-8"><Maximize className="h-4 w-4" /></Button>
+                <DialogClose asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8"><X className="h-4 w-4" /></Button>
+                </DialogClose>
             </div>
         </header>
         
