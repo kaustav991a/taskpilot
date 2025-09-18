@@ -74,11 +74,11 @@ function KanbanTask({ task }: { task: Task }) {
   const assignee = findUserById(task.assigneeId);
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
       <Card className="cursor-grab transition-shadow hover:shadow-md active:cursor-grabbing bg-card border-border/60">
         <CardContent className="p-3 space-y-3">
             <div className="flex justify-between items-start">
-                <div className="flex items-center gap-2" {...listeners}>
+                <div className="flex items-center gap-2">
                     <span className="text-xs font-mono bg-muted px-1.5 py-0.5 rounded-sm">{task.projectId.toUpperCase()}-{task.id.split('-')[1]}</span>
                      <Badge variant="outline" className="text-xs">{statusMap[task.status]}</Badge>
                 </div>
@@ -91,16 +91,7 @@ function KanbanTask({ task }: { task: Task }) {
                     <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                         <DropdownMenuItem><Clock className="mr-2 h-4 w-4" /> Add manual time</DropdownMenuItem>
                         <DropdownMenuItem><Eye className="mr-2 h-4 w-4" /> View time log</DropdownMenuItem>
-                        <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Edit task name</DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem><ListTodo className="mr-2 h-4 w-4" /> Change List</DropdownMenuItem>
-                        <DropdownMenuItem><Circle className="mr-2 h-4 w-4" /> Change Status</DropdownMenuItem>
-                        <DropdownMenuItem><Check className="mr-2 h-4 w-4" /> Set Task Dependency</DropdownMenuItem>
-                        <DropdownMenuItem><LinkIcon className="mr-2 h-4 w-4" /> Link Task</DropdownMenuItem>
-                        <DropdownMenuItem><Goal className="mr-2 h-4 w-4" /> Tie to Goal</DropdownMenuItem>
-                        <DropdownMenuItem><Calendar className="mr-2 h-4 w-4" /> Change Due Date</DropdownMenuItem>
-                        <DropdownMenuItem><CalendarPlus className="mr-2 h-4 w-4" /> Add a Reminder</DropdownMenuItem>
-                        <DropdownMenuItem><Tag className="mr-2 h-4 w-4" /> Manage Tags</DropdownMenuItem>
                         <DropdownMenuItem><Plus className="mr-2 h-4 w-4" /> Duplicate Task</DropdownMenuItem>
                         <DropdownMenuItem><Star className="mr-2 h-4 w-4" /> Save as Template</DropdownMenuItem>
                         <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Copy task URL</DropdownMenuItem>
