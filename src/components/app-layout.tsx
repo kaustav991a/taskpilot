@@ -37,6 +37,7 @@ import { NotificationsPanel } from './shared/notifications-panel';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const firstProjectId = projects[0]?.id;
 
   return (
     <SidebarProvider>
@@ -54,10 +55,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === '/dashboard'}
+                  isActive={pathname.includes('/projects') && pathname.includes('/dashboard')}
                   tooltip="Dashboard"
                 >
-                  <Link href="/dashboard">
+                  <Link href={`/projects/${firstProjectId}/dashboard`}>
                     <Home />
                     <span>Dashboard</span>
                   </Link>
@@ -138,10 +139,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <SidebarMenuItem key={project.id}>
                   <SidebarMenuButton
                     asChild
-                    isActive={pathname === `/projects/${project.id}`}
+                    isActive={pathname.startsWith(`/projects/${project.id}`)}
                     tooltip={project.name}
                   >
-                    <Link href={`/projects/${project.id}`}>
+                    <Link href={`/projects/${project.id}/dashboard`}>
                       <ListTodo />
                       <span>{project.name}</span>
                     </Link>

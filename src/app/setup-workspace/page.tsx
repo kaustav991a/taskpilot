@@ -9,11 +9,13 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { Logo } from "@/components/shared/logo";
 import { Users } from "lucide-react";
+import { projects } from "@/lib/data";
 
 export default function SetupWorkspacePage() {
   const [workspaceName, setWorkspaceName] = useState("");
   const [workspaceUrl, setWorkspaceUrl] = useState("");
   const [chatEnabled, setChatEnabled] = useState(true);
+  const firstProjectId = projects[0]?.id || '';
 
   return (
     <div className="flex w-full max-w-4xl flex-col items-center gap-8">
@@ -93,7 +95,7 @@ export default function SetupWorkspacePage() {
         </Card>
       </div>
       <Button size="lg" asChild>
-        <Link href="/dashboard">Next</Link>
+        <Link href={`/projects/${firstProjectId}/dashboard`}>Next</Link>
       </Button>
     </div>
   );

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { projects } from "@/lib/data";
 
 export default function Home() {
+  const firstProjectId = projects[0]?.id || '';
+
   return (
     <div className="flex h-screen w-full flex-col items-center justify-center bg-background">
       <div className="text-center">
@@ -14,7 +17,7 @@ export default function Home() {
             <Link href="/setup-workspace">Get Started</Link>
           </Button>
           <Button asChild>
-            <Link href="/dashboard">Go to Dashboard</Link>
+            <Link href={`/projects/${firstProjectId}/dashboard`}>Go to Dashboard</Link>
           </Button>
         </div>
       </div>

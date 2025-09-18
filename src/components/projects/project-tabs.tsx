@@ -3,8 +3,6 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
-import { Plus } from "lucide-react";
 
 interface ProjectTabsProps {
   projectId: string;
@@ -24,11 +22,11 @@ export function ProjectTabs({ projectId, activeTab }: ProjectTabsProps) {
   return (
     <div className="flex items-center justify-between border-b">
         <nav className="flex items-center gap-6 text-sm font-medium">
+            <Link href={`/projects/${projectId}/dashboard`} className={getTabClass('dashboard')}>
+            Dashboard
+            </Link>
             <Link href={`/projects/${projectId}`} className={getTabClass('tasks')}>
             Tasks
-            </Link>
-             <Link href={`/projects/${projectId}/dashboard`} className={getTabClass('dashboard')}>
-            Dashboard
             </Link>
             <Link href={`/projects/${projectId}/roadmap`} className={getTabClass('roadmap')}>
             Roadmap
