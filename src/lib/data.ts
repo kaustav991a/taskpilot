@@ -11,7 +11,7 @@ export const users: User[] = [
   { id: 'user-4', name: 'Diana Miller', avatarUrl: 'https://picsum.photos/seed/4/40/40', role: 'admin' },
 ];
 
-const tasks: Task[] = [
+export const tasks: Task[] = [
   {
     id: 'task-1',
     projectId: 'proj-1',

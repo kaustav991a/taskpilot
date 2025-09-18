@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChevronLeft, Settings, Ghost, Package } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +17,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import { notifications, users } from "@/lib/data";
+import { formatDistanceToNow, parseISO } from "date-fns";
 
 
 export function NotificationsPanel() {
-  const hasNotifications = true; // Set to true to see the notification list
+  const hasNotifications = notifications.length > 0;
+  const user = users[0];
 
   return (
     <Card className="border-0 shadow-none">
@@ -92,15 +95,15 @@ export function NotificationsPanel() {
           <TabsContent value="all" className="p-4">
             {hasNotifications ? (
               <div className="space-y-4">
-                {/* Example Notification Item */}
                 <div className="rounded-lg bg-muted/50 p-3">
                     <div className="flex items-start gap-3">
-                        <Avatar className="h-8 w-8 rounded-md bg-purple-500 text-white">
-                            <AvatarFallback className="rounded-md bg-purple-500 text-white">KW</AvatarFallback>
+                        <Avatar className="h-8 w-8">
+                            <AvatarImage src={user.avatarUrl} alt={user.name} />
+                            <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
                             <p className="text-sm">
-                                <span className="font-semibold">Kaustav WLH</span> mentioned you in a comment in task <span className="font-semibold">home</span>.
+                                <span className="font-semibold">{user.name}</span> mentioned you in a comment in task <span className="font-semibold">home</span>.
                             </p>
                             <div className="mt-1.5 flex items-center gap-2">
                                 <span className="flex items-center gap-1.5 rounded-md bg-background px-2 py-0.5 text-xs">
@@ -110,10 +113,11 @@ export function NotificationsPanel() {
                                  <span className="text-xs text-muted-foreground">TES-1</span>
                             </div>
                         </div>
-                        <span className="text-xs text-muted-foreground">less than a minute ago</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatDistanceToNow(parseISO(notifications[0].timestamp), { addSuffix: true })}
+                        </span>
                     </div>
                 </div>
-                {/* End Example Notification Item */}
               </div>
             ) : (
               <div className="flex h-64 flex-col items-center justify-center gap-4 text-muted-foreground">
